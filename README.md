@@ -56,12 +56,12 @@ TypeScript, Cloudflare Workers, Durable Objects and Workers AI (`gpt-oss-20b`, w
 Problems seen in the AI output:
 
 - It added offers the page does not make, such as "Order online" on a bakery page. A check for common offer and praise words was added later. It does not catch every claim.
-- One title was 71 characters after a retry. The app shows the length and the target.
+- One title was 71 characters after a retry. The app now cuts a long title or description at a natural break. When there is no such break, it keeps the text and shows the length and the target.
 - Some keywords came from link text, such as "old menu bakery". A filter for this was added later. One run after the change showed no such keyword.
 
 ### Tests
 
-73 tests cover the address checks, the audit, the AI output checks and the app's routes: `npm test`.
+87 tests cover the daily limits, the address checks, the audit, the AI output checks and the app's routes: `npm test`.
 
 ## Limits
 

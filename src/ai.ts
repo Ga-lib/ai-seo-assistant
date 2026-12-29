@@ -131,7 +131,7 @@ export function invented(text: string, page: Page): boolean {
 
 // Offers a visitor would act on, and boasts. A list like this cannot catch every claim, and it is English only.
 const OFFERS = [/\bonline\b/i, /\bfree\b/i, /\b(deliver(y|s|ed|ing)?|shipping)\b/i, /\bdiscount(s|ed)?\b/i, /\bsame[- ]day\b/i, /\b24\/7\b/i];
-const BOASTS = [/\bbest\b/i, /\b(cheap|cheapest|affordable)\b/i, /\bguarantee(d|s)?\b/i, /\b(award[- ]winning|top[- ]rated|certified|trusted|leading)\b/i];
+const BOASTS = [/\bbest\b/i, /\b(cheap|cheapest|affordable)\b/i, /\bguarantee(d|s)?\b/i, /\b(award[- ]winning|top[- ]rated|certified|trusted|leading)\b/i, /\bfast\b/i, /\bmoney[- ]back\b/i, /\bwarranty\b/i, /\borganic\b/i, /\bhand[- ]?made\b/i, /\b(official|licensed|premium)\b/i, /(#|\bno\.\s*|\bnumber )(1|one)\b/i, /\b(best[- ]?selling|most popular)\b/i];
 
 /** True when the text makes one of these claims and the page does not. */
 export function unsupported(text: string, page: Page, claims: RegExp[] = [...OFFERS, ...BOASTS]): boolean {
@@ -197,6 +197,27 @@ const suggestionSchema = {
 
 const fits = (text: string, min: number, max: number): boolean => text.length >= min && text.length <= max;
 
+/** The longest opening part that fits and ends at a natural break. The text itself when there is none. */
+export function shorten(text: string, min: number, max: number): string {
+  if (text.length <= max) return text;
+  // Long limits are for descriptions, which only break between sentences.
+  const breaks = max > 80 ? /(?<=[.!?।。])\s+/g : /\s[–—|-]\s|[:,]\s|\s&\s/g;
+  let best = "";
+  for (const match of text.matchAll(breaks)) {
+    const head = text.slice(0, match.index);
+    if (fits(head, min, max)) best = head;
+  }
+  return best || text;
+}
+
+/** Last resort for a title or description that is still too long. */
+function trimLong(item: Suggestion): Suggestion {
+  const range = item.field === "Title" ? [30, 60] : item.field === "Meta description" ? [70, 160] : null;
+  if (!range || !item.after) return item;
+  const after = shorten(item.after, range[0]!, range[1]!);
+  return after === item.after ? item : { ...item, after, note: after.length + " characters" };
+}
+
 export function readSuggestions(reply: Record<string, unknown>, original: Page): Suggestion[] {
   const { page, removed } = withoutOrders(original);
   const out: Suggestion[] = [];
@@ -247,6 +268,7 @@ export async function suggestImprovements(ai: ModelRunner, audit: Audit, keyword
     const misses = (s: Suggestion[]): number => s.filter((x) => !x.after || x.note.includes("aim for")).length;
     if (retry.length && misses(retry) < misses(result)) result = retry;
   }
+  result = result.map(trimLong);
   if (!result.length) throw new Error("The AI had no changes to suggest.");
   if (removed.length) result.push({ field: "Text kept from the AI", before: removed.join(" ").slice(0, 300), after: "", note: "It reads like orders to an AI, so the AI did not get it." });
   return result;

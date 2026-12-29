@@ -13,6 +13,6 @@ const uiAsText = {
 };
 
 export default defineConfig({
-  plugins: [uiAsText, cloudflareTest({ miniflare: { compatibilityDate: "2026-12-01" } })],
+  plugins: [uiAsText, cloudflareTest({ main: "./src/index.ts", miniflare: { compatibilityDate: "2026-12-01", durableObjects: { COUNTER: { className: "Counter", useSQLite: true } } } })],
   test: { include: ["test/**/*.test.ts"] },
 });
