@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI SEO Assistant: check one page in one report</title>
+<meta name="description" content="Paste a page link and get an SEO audit, keyword ideas grouped by search intent, and better titles and headings. Free to use.">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<header>
+<h1>AI SEO Assistant</h1>
+<p>Paste one page link. Get an audit, keyword ideas and better titles.</p>
+</header>
+<form id="form" novalidate>
+<label for="url">Page link</label>
+<input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com/page" required>
+<button id="go" type="submit">Check this page</button>
+</form>
+<p class="try">Try a sample: <button type="button" data-sample="bakery">Broken page</button> <button type="button" data-sample="tea-shop">Good page</button></p>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="report" hidden>
+<p id="target"></p>
+<section aria-labelledby="h-audit">
+<h2 id="h-audit">1. Audit <span>checked by code</span></h2>
+<p id="counts"></p>
+<ul id="audit"></ul>
+</section>
+<section aria-labelledby="h-keys">
+<h2 id="h-keys">2. Keywords <span>suggested by AI</span></h2>
+<div id="keywords"></div>
+<p class="note">Ideas only. No search volume or difficulty is shown, because this app has no data for them.</p>
+</section>
+<section aria-labelledby="h-fix">
+<h2 id="h-fix">3. Improve <span>suggested by AI</span></h2>
+<div id="suggestions"></div>
+<p class="note">Read every suggestion before you use it. AI can be wrong.</p>
+</section>
+</div>
+<footer><a href="https://github.com/Ga-lib/ai-seo-assistant" rel="noopener">Source code</a></footer>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>

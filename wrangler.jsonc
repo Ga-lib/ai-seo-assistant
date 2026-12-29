@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-seo-assistant",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "rules": [{ "type": "Text", "globs": ["**/ui/*.js", "**/ui/*.html", "**/ui/*.css"], "fallthrough": false }],
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }],
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "5302", "simple": { "limit": 4, "period": 60 } }]
+}
