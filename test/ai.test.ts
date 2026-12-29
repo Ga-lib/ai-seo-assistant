@@ -90,3 +90,25 @@ describe("keywords from a real run", () => {
     expect(groups.flatMap((g) => g.keywords.map((k) => k.text))).toEqual(["custom cake order"]);
   });
 });
+
+describe("claims the page does not make", () => {
+  const bakery = () => parsePage("<title>Home</title><h1>Welcome</h1><p>We bake bread and cakes in Tongi. Order a custom cake one day early and collect it from our shop.</p>");
+
+  it("withholds offers and boasts that are not on the page", async () => {
+    for (const title of ["Order Cakes Online in Tongi", "Free Cake Delivery in Tongi", "The Best Cakes in Tongi, Guaranteed", "Affordable Fresh Bread in Tongi"]) {
+      const [item] = readSuggestions({ title }, await bakery());
+      expect(item?.after, title).toBe("");
+      expect(item?.note).toMatch(/not on the page/);
+    }
+  });
+
+  it("keeps a claim the page does make", async () => {
+    const p = await parsePage("<title>Home</title><p>Free delivery on every order placed online.</p>");
+    expect(readSuggestions({ title: "Order Online With Free Delivery" }, p)[0]?.after).toBe("Order Online With Free Delivery");
+  });
+
+  it("drops keywords that make such a claim", async () => {
+    const groups = readKeywords({ transactional: ["order cake online", "order custom cake"] }, await bakery());
+    expect(groups[0]?.keywords.map((k) => k.text)).toEqual(["order custom cake"]);
+  });
+});
