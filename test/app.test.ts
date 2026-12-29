@@ -54,7 +54,11 @@ describe("the app", () => {
 
 describe("response time of a built-in sample", () => {
   it("is not counted as a pass, because nothing was measured", async () => {
+    // A clock that moves on every read, as on a slow test machine.
+    let now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => (now += 5));
     const out = await lines(await post(APP + "/samples/bakery"));
+    clock.mockRestore();
     const speed = (out[0] as unknown as { checks: { id: string; status: string }[] }).checks.find((c) => c.id === "speed")!;
     expect(speed.status).toBe("info");
   });

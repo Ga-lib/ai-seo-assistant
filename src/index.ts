@@ -1,6 +1,6 @@
 import { OutOfAllowance, suggestImprovements, suggestKeywords, type ModelRunner } from "./ai.ts";
 import { PageError, runAudit } from "./audit.ts";
-import { dohResolver, Fetcher, OverBudget, type FetchImpl } from "./fetcher.ts";
+import { dohResolver, Fetcher, OverBudget, type FetchImpl, fromMemory } from "./fetcher.ts";
 import { Counter, PER_USER } from "./limits.ts";
 import { Blocked, parseTarget } from "./safe-url.ts";
 import { sample } from "./samples.ts";
@@ -34,7 +34,9 @@ export function router(origin: string, outside: FetchImpl): { fetch: FetchImpl; 
     fetch: async (address, init) => {
       const url = new URL(address);
       if (url.hostname !== self) return outside(address, init);
-      return own(url.pathname, origin) ?? sample(url.pathname, origin) ?? new Response("Not found", { status: 404 });
+      const answer = own(url.pathname, origin) ?? sample(url.pathname, origin) ?? new Response("Not found", { status: 404 });
+      fromMemory.add(answer);
+      return answer;
     },
   };
 }

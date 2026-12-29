@@ -8,6 +8,9 @@ const AGENT = "AI-SEO-Assistant/1.0 (+https://github.com/Ga-lib/ai-seo-assistant
 
 export type FetchImpl = (url: string, init: RequestInit) => Promise<Response>;
 
+/** Answers the app gave itself, so there was no network time to measure. */
+export const fromMemory = new WeakSet<Response>();
+
 export interface Got {
   url: string;
   status: number;
@@ -15,6 +18,7 @@ export interface Got {
   body: string;
   redirects: string[];
   ms: number;
+  local: boolean;
   truncated: boolean;
 }
 
@@ -110,7 +114,7 @@ export class Fetcher {
         continue;
       }
       const { text, truncated } = await readCapped(response, maxBytes);
-      return { url: url.href, status: response.status, headers: response.headers, body: text, redirects, ms: Date.now() - start, truncated };
+      return { url: url.href, status: response.status, headers: response.headers, body: text, redirects, ms: Date.now() - start, local: fromMemory.has(response), truncated };
     }
   }
 }

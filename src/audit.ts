@@ -226,7 +226,7 @@ async function linkCheck(fetcher: Fetcher, page: Page, url: string, base: string
 function timeCheck(got: Got): Check {
   const hops = got.redirects.length ? " after " + got.redirects.length + " redirect(s)" : "";
   // A built-in sample is answered from memory, so there is no network time to report.
-  if (got.ms === 0) return check("speed", "Response time", "info", "Not measured: this page is answered from the app's own memory.");
+  if (got.local) return check("speed", "Response time", "info", "Not measured: this page is answered from the app's own memory.");
   const detail = "The HTML arrived in " + got.ms + " ms" + hops + ", measured from a Cloudflare server.";
   return check("speed", "Response time", got.ms < 800 ? "pass" : got.ms < 2000 ? "warn" : "fail", detail);
 }
