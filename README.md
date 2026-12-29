@@ -57,7 +57,7 @@ Problems seen in the AI output:
 
 - It added offers the page does not make, such as "Order online" on a bakery page.
 - One title was 71 characters after a retry. The app shows the length and the target.
-- Some keywords came from link text, such as "old menu bakery".
+- Some keywords came from link text, such as "old menu bakery". A filter for this was added later. One run after the change showed no such keyword.
 
 ### Tests
 
