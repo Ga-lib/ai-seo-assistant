@@ -51,3 +51,11 @@ describe("the app", () => {
     expect(out[1]!.message).toContain("audit still works");
   });
 });
+
+describe("response time of a built-in sample", () => {
+  it("is not counted as a pass, because nothing was measured", async () => {
+    const out = await lines(await post(APP + "/samples/bakery"));
+    const speed = (out[0] as unknown as { checks: { id: string; status: string }[] }).checks.find((c) => c.id === "speed")!;
+    expect(speed.status).toBe("info");
+  });
+});

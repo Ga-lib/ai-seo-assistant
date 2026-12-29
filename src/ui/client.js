@@ -11,7 +11,7 @@ const form = $("form");
 const input = $("url");
 const go = $("go");
 const status = $("status");
-const WORDS = { pass: "Pass", warn: "Improve", fail: "Fix" };
+const WORDS = { pass: "Pass", warn: "Improve", fail: "Fix", info: "Not checked" };
 const INTENTS = { informational: "Wants to learn", commercial: "Comparing", transactional: "Ready to act", navigational: "Looking for this site" };
 
 function say(text, bad) {
@@ -22,7 +22,7 @@ function say(text, bad) {
 function showAudit(data) {
   $("report").hidden = false;
   $("target").textContent = "Report for " + data.url;
-  const order = { fail: 0, warn: 1, pass: 2 };
+  const order = { fail: 0, warn: 1, pass: 2, info: 3 };
   $("counts").replaceChildren(...["fail", "warn", "pass"].map((s) => make("span", "count " + s, data.checks.filter((c) => c.status === s).length + " " + WORDS[s].toLowerCase())));
   $("audit").replaceChildren(...[...data.checks].sort((a, b) => order[a.status] - order[b.status]).map((c) => {
     const item = make("li", "card " + c.status);

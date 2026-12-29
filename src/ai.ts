@@ -138,6 +138,13 @@ const keywordSchema = {
   required: [...INTENTS],
 };
 
+/** True when a phrase rests on a word that the page only uses to label a link to another page. */
+function fromLinksOnly(phrase: string, page: Page): boolean {
+  const own = plain([page.titles[0] ?? "", page.descriptions[0] ?? "", ...page.headings.map((h) => h.text), page.ownText].join(" "));
+  const labels = plain(page.linkText);
+  return plain(phrase).trim().split(" ").some((word) => word.length >= 3 && labels.includes(" " + word + " ") && !own.includes(" " + word + " "));
+}
+
 export function readKeywords(reply: Record<string, unknown>, original: Page): KeywordGroup[] {
   const { page, removed } = withoutOrders(original);
   const source = plain(allText(page));
@@ -147,8 +154,9 @@ export function readKeywords(reply: Record<string, unknown>, original: Page): Ke
     const keywords: KeywordGroup["keywords"] = [];
     for (const raw of list(reply[intent])) {
       const text = str(raw, 60).toLowerCase();
-      if (text.length < 2 || seen.has(text) || invented(text, page) || echoes(text, page, removed) || keywords.length >= 6) continue;
-      seen.add(text);
+      const words = plain(text).trim().split(" ").sort().join(" ");
+      if (text.length < 2 || seen.has(words) || fromLinksOnly(text, page) || invented(text, page) || echoes(text, page, removed) || keywords.length >= 6) continue;
+      seen.add(words);
       keywords.push({ text, onPage: source.includes(plain(text)) });
     }
     if (keywords.length) groups.push({ intent, keywords });

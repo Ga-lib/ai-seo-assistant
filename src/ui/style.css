@@ -26,6 +26,7 @@ ul { list-style:none; margin:0; padding:0; }
 .pass .badge, .count.pass { color:var(--pass); }
 .warn .badge, .count.warn { color:var(--warn); }
 .fail .badge, .count.fail { color:var(--fail); }
+.info .badge { color:var(--soft); }
 .count { font-weight:700; margin-right:14px; }
 details { margin-top:8px; font-size:.9rem; color:var(--soft); }
 summary { cursor:pointer; min-height:32px; }

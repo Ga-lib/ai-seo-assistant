@@ -12,6 +12,9 @@ export interface Page {
   base: string | null;
   lang: string;
   text: string;
+  /** The same text, split by whether it is the label of a link. */
+  ownText: string;
+  linkText: string;
 }
 
 const NAMED: Record<string, string> = {
@@ -32,12 +35,15 @@ export const clean = (text: string): string => decode(text).replace(/\s+/g, " ")
 const BLOCK = "p,div,li,br,td,th,tr,section,article,header,footer,nav,main,aside,button,h1,h2,h3,h4,h5,h6,dt,dd,figcaption,blockquote";
 
 export async function parsePage(html: string): Promise<Page> {
-  const page: Page = { titles: [], descriptions: [], headings: [], images: [], links: [], canonicals: [], viewport: null, robotsMeta: "", base: null, lang: "", text: "" };
+  const page: Page = { titles: [], descriptions: [], headings: [], images: [], links: [], canonicals: [], viewport: null, robotsMeta: "", base: null, lang: "", text: "", ownText: "", linkText: "" };
   let hidden = 0;
   let inTitle = false;
   let heading: { level: number; text: string } | null = null;
   const chunks: string[] = [];
   let size = 0;
+  let inLink = 0;
+  const own: string[] = [];
+  const labels: string[] = [];
   const attr = (el: Element, name: string): string => decode(el.getAttribute(name) ?? "").trim();
   const whileOpen = (el: Element, open: () => void, close: () => void): void => {
     try {
@@ -79,6 +85,7 @@ export async function parsePage(html: string): Promise<Page> {
     .on("a[href]", {
       element(el) {
         if (page.links.length < 2000) page.links.push(attr(el, "href"));
+        whileOpen(el, () => inLink++, () => void (inLink--, labels.push(" ")));
       },
     })
     .on("img", {
@@ -100,6 +107,7 @@ export async function parsePage(html: string): Promise<Page> {
     .on(BLOCK, {
       element() {
         chunks.push(" ");
+        own.push(" ");
         if (heading) heading.text += " ";
       },
     })
@@ -108,6 +116,7 @@ export async function parsePage(html: string): Promise<Page> {
       text(t) {
         if (hidden || inTitle || size > 60_000) return;
         chunks.push(t.text);
+        (inLink ? labels : own).push(t.text);
         size += t.text.length;
         if (heading) heading.text += t.text;
       },
@@ -117,5 +126,7 @@ export async function parsePage(html: string): Promise<Page> {
   page.titles = page.titles.map(clean);
   page.headings = page.headings.map((h) => ({ level: h.level, text: clean(h.text).slice(0, 200) }));
   page.text = clean(chunks.join(""));
+  page.ownText = clean(own.join(""));
+  page.linkText = clean(labels.join(""));
   return page;
 }

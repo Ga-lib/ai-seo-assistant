@@ -61,7 +61,7 @@ Problems seen in the AI output:
 
 ### Tests
 
-67 tests cover the address checks, the audit, the AI output checks and the app's routes: `npm test`.
+70 tests cover the address checks, the audit, the AI output checks and the app's routes: `npm test`.
 
 ## Limits
 
@@ -69,7 +69,8 @@ Problems seen in the AI output:
 - The filter for orders to AI is a list of patterns. New wording can get past it. It can also remove an innocent sentence, together with text next to it.
 - Pages that draw their content with JavaScript may look empty.
 - Only the first 20 links and the first sitemap are checked.
-- Response time is measured from a Cloudflare server, not from your phone.
+- Response time is measured from a Cloudflare server, not from your phone. Built-in samples show "Not checked".
+- A keyword is dropped if one of its words appears only in link labels. A real topic named only in a link is lost too.
 - A domain could change its address between the check and the fetch (DNS rebinding).
 - Some sites refuse automated visitors.
 - The free AI allowance can run out for the day. The audit still works then, within the visitor limit.

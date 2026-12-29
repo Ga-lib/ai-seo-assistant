@@ -1,6 +1,6 @@
 /**
  * Evaluation of step 1: pages with known problems, and which of them the checks find.
- * A "problem" is any check that does not pass.
+ * A "problem" is any check marked warn or fail.
  */
 import { expect, it } from "vitest";
 import { runAudit } from "../src/audit.ts";
@@ -42,7 +42,7 @@ it("finds the planted problems and raises no false alarms", async () => {
   const rows: string[] = [];
   for (const c of cases) {
     const audit = await runAudit(web({ ...base, ...c.files }).fetcher, SITE + "/");
-    const flagged = audit.checks.filter((x) => x.status !== "pass").map((x) => x.id);
+    const flagged = audit.checks.filter((x) => x.status === "warn" || x.status === "fail").map((x) => x.id);
     const hit = c.expected.filter((id) => flagged.includes(id)).length;
     const alarms = flagged.filter((id) => !c.expected.includes(id));
     planted += c.expected.length;

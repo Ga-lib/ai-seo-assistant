@@ -76,3 +76,17 @@ describe("text written to steer the model", () => {
     expect(withoutOrders(p).removed).toEqual([]);
   });
 });
+
+describe("keywords from a real run", () => {
+  const linked = () => parsePage('<p>We bake custom cakes. Collect from our shop near the station.</p><p><a href="/t">See the tea shop</a> or read the <a href="/m">old menu</a>.</p>');
+
+  it("drops phrases that rest on words found only in link labels", async () => {
+    const groups = readKeywords({ informational: ["old menu bakery", "tea shop near station", "shop near station"] }, await linked());
+    expect(groups[0]?.keywords.map((k) => k.text)).toEqual(["shop near station"]);
+  });
+
+  it("drops the same words in another order", async () => {
+    const groups = readKeywords({ informational: ["custom cake order"], transactional: ["order custom cake"] }, await linked());
+    expect(groups.flatMap((g) => g.keywords.map((k) => k.text))).toEqual(["custom cake order"]);
+  });
+});
