@@ -134,3 +134,15 @@ describe("lengths and claims", () => {
     expect(unsupported(claim, await page())).toBe(true);
   });
 });
+
+describe("keywords that promise content", () => {
+  it("drops recipe, price, review and hours phrases when the page has none", async () => {
+    const groups = readKeywords({ informational: ["birthday cakes tongi", "cake recipe", "cake prices", "cake shop reviews", "bakery hours"] }, await page());
+    expect(groups[0]?.keywords.map((k) => k.text)).toEqual(["birthday cakes tongi"]);
+  });
+
+  it("keeps them when the page has that content", async () => {
+    const p = await parsePage("<h1>Cake recipe</h1><p>Our cake price list and opening hours.</p>");
+    expect(readKeywords({ informational: ["cake recipe", "cake price", "opening hours"] }, p)[0]?.keywords).toHaveLength(3);
+  });
+});

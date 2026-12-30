@@ -133,6 +133,9 @@ export function invented(text: string, page: Page): boolean {
 const OFFERS = [/\bonline\b/i, /\bfree\b/i, /\b(deliver(y|s|ed|ing)?|shipping)\b/i, /\bdiscount(s|ed)?\b/i, /\bsame[- ]day\b/i, /\b24\/7\b/i];
 const BOASTS = [/\bbest\b/i, /\b(cheap|cheapest|affordable)\b/i, /\bguarantee(d|s)?\b/i, /\b(award[- ]winning|top[- ]rated|certified|trusted|leading)\b/i, /\bfast\b/i, /\bmoney[- ]back\b/i, /\bwarranty\b/i, /\borganic\b/i, /\bhand[- ]?made\b/i, /\b(official|licensed|premium)\b/i, /(#|\bno\.\s*|\bnumber )(1|one)\b/i, /\b(best[- ]?selling|most popular)\b/i];
 
+// Keywords that promise content a visitor would expect to find on the page.
+const CONTENT = [/\brecipes?\b/i, /\b(price[sd]?|pricing|costs?)\b/i, /\breviews?\b/i, /\bhours\b/i];
+
 /** True when the text makes one of these claims and the page does not. */
 export function unsupported(text: string, page: Page, claims: RegExp[] = [...OFFERS, ...BOASTS]): boolean {
   const source = allText(page);
@@ -165,7 +168,7 @@ export function readKeywords(reply: Record<string, unknown>, original: Page): Ke
     for (const raw of list(reply[intent])) {
       const text = str(raw, 60).toLowerCase();
       const words = plain(text).trim().split(" ").sort().join(" ");
-      if (text.length < 2 || seen.has(words) || fromLinksOnly(text, page) || invented(text, page) || unsupported(text, page, OFFERS) || echoes(text, page, removed) || keywords.length >= 6) continue;
+      if (text.length < 2 || seen.has(words) || fromLinksOnly(text, page) || invented(text, page) || unsupported(text, page, [...OFFERS, ...CONTENT]) || echoes(text, page, removed) || keywords.length >= 6) continue;
       seen.add(words);
       keywords.push({ text, onPage: source.includes(plain(text)) });
     }

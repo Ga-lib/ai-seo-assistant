@@ -61,10 +61,11 @@ Problems seen in the AI output:
 
 ### Tests
 
-87 tests cover the daily limits, the address checks, the audit, the AI output checks and the app's routes: `npm test`.
+89 tests cover the daily limits, the address checks, the audit, the AI output checks and the app's routes: `npm test`.
 
 ## Limits
 
+- Keyword ideas about recipes, prices, reviews or opening hours are dropped when the page does not mention them. This word check is English only.
 - The AI can be wrong and can invent claims. Read every suggestion before using it.
 - The filter for orders to AI is a list of patterns. New wording can get past it. It can also remove an innocent sentence, together with text next to it.
 - Pages that draw their content with JavaScript may look empty.
